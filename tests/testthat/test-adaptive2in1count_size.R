@@ -37,6 +37,37 @@ test_that("the expected sample size lies between the two trial sizes", {
   expect_lte(out$expected_size, sum(out$n3))
 })
 
+test_that("a target reached only beyond 20000 patients per group is attained", {
+  # The first release took the power at 20000 patients per group as the limit
+  # and reported this target as unattainable. The independent Python
+  # implementation gives a limit of 0.99757 and a smallest size of 20401.
+  arguments <- modifyList(base, list(ratio2 = 0.95, target = 0.95))
+  out <- do.call(adaptive2in1count_size, arguments)
+  expect_lte(abs(out$n3[1] - 20401), 1)
+  expect_gte(out$power, 0.95)
+  below <- do.call(adaptive2in1count,
+                   c(arguments[setdiff(names(arguments), "target")],
+                     list(n3 = out$n3 - 1)))$results$rejection
+  expect_lt(below, 0.95)
+  expect_equal(out$limit, 0.99757231494094, tolerance = 1e-8)
+})
+
+test_that("the reported limit is the power of an arbitrarily large trial", {
+  arguments <- modifyList(base, list(ratio2 = 0.95, target = 0.95))
+  out <- do.call(adaptive2in1count_size, arguments)
+  huge <- do.call(adaptive2in1count,
+                  c(arguments[setdiff(names(arguments), "target")],
+                    list(n3 = 1e8)))$results$rejection
+  expect_equal(out$limit, huge, tolerance = 1e-8)
+})
+
+test_that("a search that would exceed max_size is stopped", {
+  expect_error(do.call(adaptive2in1count_size,
+                       modifyList(base, list(ratio2 = 0.95, target = 0.95,
+                                             max_size = 10000))),
+               "increase 'max_size'")
+})
+
 test_that("an unattainable target is reported with the limit", {
   expect_error(do.call(adaptive2in1count_size,
                        modifyList(base, list(target = 0.99, cutpoint = 0.6))),
@@ -50,4 +81,10 @@ test_that("invalid arguments are rejected", {
                        modifyList(base, list(target = 0.9,
                                              cutpoint = c(0.5, 1)))),
                "single value")
+  expect_error(do.call(adaptive2in1count_size,
+                       c(base, list(target = 0.9, max_size = NA))),
+               "'max_size'")
+  expect_error(do.call(adaptive2in1count_size,
+                       c(base, list(target = 0.9, max_size = 50))),
+               "smaller than the small trial")
 })

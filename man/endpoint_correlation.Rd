@@ -39,8 +39,8 @@ follow-up period.}
 
 \item{endpoints}{Relationship between the two endpoints, either
 \code{"distinct"} or \code{"shared"}. Under \code{"distinct"} the two
-endpoints count different events and are independent given the frailty,
-which is the additive gamma frailty model. Under \code{"shared"} they
+endpoints count different events and are independent given the frailty
+and the follow-up period, which is the additive gamma frailty model. Under \code{"shared"} they
 count the same events over the two windows, so the Phase 2 count is part
 of the Phase 3 count, and the covariance gains the variance of the shared
 events. In that case a single process governs both endpoints, and the

@@ -39,6 +39,24 @@ test_that("the simulated probability of expansion tracks the cutpoint", {
   expect_true(all(out$se_rejection >= 0))
 })
 
+test_that("the large-trial rejections agree with the normal approximation", {
+  # A partial null hypothesis: the Phase 2 endpoint carries an effect and the
+  # Phase 3 endpoint none, so the large trial rejects falsely.
+  arguments <- list(rate1 = 2.6, rate2 = 1.3, dispersion1 = 0.8,
+                    dispersion2 = 0.8, shared = 0.4, n1 = 60, n2 = 90,
+                    n3 = 200, cutpoint = c(0.8, 1.2), window1 = 0.5,
+                    window2 = 1, ratio1 = 0.6, ratio2 = 1)
+  approximate <- do.call(adaptive2in1count, arguments)$results
+  simulated <- do.call(adaptive2in1count_simulate,
+                       c(arguments, list(method = "known", nsim = 3000,
+                                         seed = 20261203)))
+  expect_true(all(simulated$rejection_large <= simulated$go_probability))
+  expect_true(all(simulated$rejection_large <= simulated$rejection))
+  gap <- abs(simulated$rejection_large - approximate$rejection_large) /
+    pmax(simulated$se_rejection_large, 1e-12)
+  expect_true(all(gap < 5))
+})
+
 test_that("invalid arguments are rejected", {
   expect_error(adaptive2in1count_simulate(2.6, 1.3, 0.8, 0.8, 0.4, 200, 90,
                                           300, 0.8, nsim = 5),

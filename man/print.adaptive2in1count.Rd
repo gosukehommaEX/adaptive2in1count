@@ -20,7 +20,8 @@ The object \code{x}, invisibly.
 Displays the design inputs, the correlations that drive the interim decision
 and a table with one row per cutpoint holding the probability of expansion,
 the rejection probability with its split into the small trial and the large
-trial, and the expected total sample size.
+trial, the limit of the rejection probability as the large trial grows, and
+the expected total sample size.
 }
 \examples{
 fit <- adaptive2in1count(rate1 = 2.6, rate2 = 1.3, dispersion1 = 0.8,

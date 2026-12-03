@@ -123,6 +123,20 @@ test_that("unequal allocation is accepted and controls the type I error rate", {
   }
 })
 
+test_that("the limit is the expansion probability plus the small-trial part", {
+  # Equation (18) of the article. The value 0.5431722 at the cutpoint 0.6 comes
+  # from the independent Python implementation.
+  small <- design(cutpoint = c(0.6, 1), ratio1 = 0.65, ratio2 = 0.75)$results
+  large <- design(n3 = 1e8, cutpoint = c(0.6, 1), ratio1 = 0.65,
+                  ratio2 = 0.75)$results
+  expect_equal(small$limit, small$go_probability + small$rejection_small,
+               tolerance = 1e-12)
+  expect_equal(small$limit, large$limit, tolerance = 1e-12)
+  expect_equal(large$rejection, large$limit, tolerance = 1e-8)
+  expect_true(all(small$rejection <= small$limit))
+  expect_equal(small$limit[1], 0.5431722180361176, tolerance = 1e-8)
+})
+
 test_that("the returned object carries its inputs and class", {
   fit <- design(cutpoint = 0.8, alpha = 0.05, ratio1 = 0.7, dropout = 0.3,
                 dropout_shape = "exponential", small_endpoint = "phase3")

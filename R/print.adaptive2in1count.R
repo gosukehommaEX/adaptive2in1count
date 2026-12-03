@@ -3,7 +3,8 @@
 #' Displays the design inputs, the correlations that drive the interim decision
 #' and a table with one row per cutpoint holding the probability of expansion,
 #' the rejection probability with its split into the small trial and the large
-#' trial, and the expected total sample size.
+#' trial, the limit of the rejection probability as the large trial grows, and
+#' the expected total sample size.
 #'
 #' @param x An object of class \code{adaptive2in1count}.
 #' @param digits Number of digits used when rounding the probabilities.
@@ -50,9 +51,10 @@ print.adaptive2in1count <- function(x, digits = 4, ...) {
   out$rejection <- round(out$rejection, digits)
   out$rejection_small <- round(out$rejection_small, digits)
   out$rejection_large <- round(out$rejection_large, digits)
+  out$limit <- round(out$limit, digits)
   out$expected_size <- round(out$expected_size, 1)
   names(out) <- c("cutpoint", "P(expand)", "rejection", "small", "large",
-                  "E(N)")
+                  "limit", "E(N)")
   print(out, row.names = FALSE)
   invisible(x)
 }

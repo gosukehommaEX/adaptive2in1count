@@ -75,7 +75,8 @@ trial, either   \code{"phase2"} or \code{"phase3"}.}
 
 \item{endpoints}{Relationship between the two endpoints, either
 \code{"distinct"} or \code{"shared"}. Under \code{"distinct"} the two
-endpoints count different events and are independent given the frailty.
+endpoints count different events and are independent given the frailty
+and the follow-up period.
 Under \code{"shared"} they count the same events over the two windows, so
 the Phase 2 count is part of the Phase 3 count. A single process then
 governs both endpoints, and the arguments \code{rate1},
@@ -97,8 +98,13 @@ analyses, which bounds the memory used.}
 \value{
 A data frame with one row per cutpoint holding the simulated
 probability of expansion and rejection probability, their Monte Carlo
-standard errors, the number of usable replications and the number in which
-the analysis failed.
+standard errors, the simulated probability that the trial expands and the
+large trial rejects (\code{rejection_large}) with its standard error, the
+number of usable replications and the number in which the analysis
+failed. Under a partial null hypothesis in which only the Phase 2 endpoint
+carries an effect and the small trial reads the Phase 2 endpoint, only a
+rejection by the large trial is false, so \code{rejection_large} is the
+rate of false rejections.
 }
 \description{
 Generates trials from the model with a random follow-up period and analyses

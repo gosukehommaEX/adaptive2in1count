@@ -59,7 +59,7 @@ endpoint.
 
 | `endpoints` | Meaning | Example |
 | --- | --- | --- |
-| `"distinct"` | The two endpoints count different events and are independent given the frailty. Each keeps its own dispersion. | Lesion count and relapse rate in multiple sclerosis |
+| `"distinct"` | The two endpoints count different events and are independent given the frailty and the follow-up period. Each keeps its own dispersion. | Lesion count and relapse rate in multiple sclerosis |
 | `"shared"` | The two endpoints count the same events over the two windows, so the Phase 2 count is part of the Phase 3 count. One process governs both. | The annualized exacerbation rate read at the interim over a shorter window |
 
 Under `"shared"` a single mixed Poisson process is assumed, so `rate2`,

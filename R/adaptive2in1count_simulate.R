@@ -26,7 +26,8 @@
 #' @inheritParams adaptive2in1count
 #' @param endpoints Relationship between the two endpoints, either
 #'   \code{"distinct"} or \code{"shared"}. Under \code{"distinct"} the two
-#'   endpoints count different events and are independent given the frailty.
+#'   endpoints count different events and are independent given the frailty
+#'   and the follow-up period.
 #'   Under \code{"shared"} they count the same events over the two windows, so
 #'   the Phase 2 count is part of the Phase 3 count. A single process then
 #'   governs both endpoints, and the arguments \code{rate1},
@@ -42,8 +43,13 @@
 #' @param seed Optional seed passed to \code{set.seed()}.
 #' @return A data frame with one row per cutpoint holding the simulated
 #'   probability of expansion and rejection probability, their Monte Carlo
-#'   standard errors, the number of usable replications and the number in which
-#'   the analysis failed.
+#'   standard errors, the simulated probability that the trial expands and the
+#'   large trial rejects (\code{rejection_large}) with its standard error, the
+#'   number of usable replications and the number in which the analysis
+#'   failed. Under a partial null hypothesis in which only the Phase 2 endpoint
+#'   carries an effect and the small trial reads the Phase 2 endpoint, only a
+#'   rejection by the large trial is false, so \code{rejection_large} is the
+#'   rate of false rejections.
 #' @importFrom stats qnorm rexp rgamma rpois runif vcov
 #' @export
 #' @examples
@@ -216,7 +222,8 @@ adaptive2in1count_simulate <- function(rate1, rate2, dispersion1, dispersion2,
   interim_value <- interim_estimate[usable]
   results <- data.frame(cutpoint = cutpoint, go_probability = NA_real_,
                         rejection = NA_real_, se_go = NA_real_,
-                        se_rejection = NA_real_, nsim = effective,
+                        se_rejection = NA_real_, rejection_large = NA_real_,
+                        se_rejection_large = NA_real_, nsim = effective,
                         failures = failures)
   for (i in seq_along(cutpoint)) {
     go <- interim_value <= log(cutpoint[i])
@@ -226,6 +233,10 @@ adaptive2in1count_simulate <- function(rate1, rate2, dispersion1, dispersion2,
     results$se_go[i] <- sqrt(mean(go) * (1 - mean(go)) / effective)
     results$se_rejection[i] <- sqrt(mean(reject) * (1 - mean(reject)) /
                                       effective)
+    large <- go & reject_large
+    results$rejection_large[i] <- mean(large)
+    results$se_rejection_large[i] <- sqrt(mean(large) * (1 - mean(large)) /
+                                            effective)
   }
   results
 }

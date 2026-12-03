@@ -1,7 +1,7 @@
 Package: adaptive2in1count
 Type: Package
 Title: 2-in-1 Adaptive Designs for Overdispersed Count Endpoints
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: person(
     given  = "Gosuke",
     family = "Homma",

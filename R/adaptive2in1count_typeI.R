@@ -11,7 +11,8 @@
 #' @param rate2 Numeric vector of plausible rates for the Phase 3 endpoint.
 #' @param endpoints Relationship between the two endpoints, either
 #'   \code{"distinct"} or \code{"shared"}. Under \code{"distinct"} the two
-#'   endpoints count different events and are independent given the frailty.
+#'   endpoints count different events and are independent given the frailty
+#'   and the follow-up period.
 #'   Under \code{"shared"} they count the same events over the two windows, so
 #'   the Phase 2 count is part of the Phase 3 count. A single process then
 #'   governs both endpoints, and the arguments \code{rate1},

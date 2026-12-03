@@ -7,28 +7,37 @@
 #'
 #' Enlarging the large trial only helps when the trial expands, so the power
 #' approaches the probability of expansion plus the contribution of the small
-#' trial and cannot be raised beyond it. A target above that limit is reported
-#' as an error together with the limit, and a cutpoint that expands more often
-#' is then the remedy.
+#' trial and cannot be raised beyond it. This limit does not depend on the size
+#' of the large trial and is computed directly (the column \code{limit} of
+#' \code{adaptive2in1count()}). A target at or above the limit is reported as
+#' an error together with the limit, and a cutpoint that expands more often is
+#' then the remedy. Otherwise the size is bracketed by doubling it from the
+#' size of the small trial until the target is reached and then found by
+#' bisection over whole numbers, so the returned size is the smallest one that
+#' attains the target when the power increases with the size of the large
+#' trial.
 #'
 #' @inheritParams adaptive2in1count
 #' @param target Target power.
 #' @param allocation Allocation of the large trial between the investigational
 #'   and the control group, a vector of length two that is scaled to the
 #'   returned size.
-#' @param interval Interval of per-group sizes searched for the solution. The
-#'   search is a bisection over whole numbers, so the returned size is the
-#'   smallest one in the interval that attains the target.
+#' @param max_size Largest per-group size of the large trial that the
+#'   doubling may reach. It guards against a target so close to the limit that
+#'   the required size is impractical, and an error is reported when the target
+#'   is not reached at this size.
 #' @param endpoints Relationship between the two endpoints, either
 #'   \code{"distinct"} or \code{"shared"}. Under \code{"distinct"} the two
-#'   endpoints count different events and are independent given the frailty.
+#'   endpoints count different events and are independent given the frailty
+#'   and the follow-up period.
 #'   Under \code{"shared"} they count the same events over the two windows, so
 #'   the Phase 2 count is part of the Phase 3 count. A single process then
 #'   governs both endpoints, and the arguments \code{rate1},
 #'   \code{dispersion1}, \code{shared} and \code{ratio1} are taken from
 #'   \code{rate2}, \code{dispersion2} and \code{ratio2}.
 #' @return A list with the required per-group sizes in \code{n3}, the attained
-#'   \code{power} and the expected total sample size in \code{expected_size}.
+#'   \code{power}, the expected total sample size in \code{expected_size} and
+#'   the limit of the power as the large trial grows in \code{limit}.
 #' @export
 #' @examples
 #' adaptive2in1count_size(rate1 = 2.6, rate2 = 1.3, dispersion1 = 0.8,
@@ -54,7 +63,7 @@ adaptive2in1count_size <- function(rate1, rate2, dispersion1, dispersion2,
                                    small_endpoint = c("phase2", "phase3"),
                                    endpoints = c("distinct", "shared"),
                                    allocation = c(1, 1),
-                                   interval = c(10, 20000)) {
+                                   max_size = 1e7) {
   dropout_shape <- match.arg(dropout_shape)
   small_endpoint <- match.arg(small_endpoint)
   endpoints <- match.arg(endpoints)
@@ -64,6 +73,10 @@ adaptive2in1count_size <- function(rate1, rate2, dispersion1, dispersion2,
   }
   if (length(cutpoint) != 1L) {
     stop("'cutpoint' must be a single value.")
+  }
+  if (!is.numeric(max_size) || length(max_size) != 1L || is.na(max_size) ||
+      max_size < 1) {
+    stop("'max_size' must be a single number of at least one.")
   }
   allocation <- allocation / max(allocation)
   floor_size <- expand_group_size(n2, "n2")
@@ -80,18 +93,39 @@ adaptive2in1count_size <- function(rate1, rate2, dispersion1, dispersion2,
   }
   # Expanding is the only route to the large trial, so the power approaches the
   # probability of expansion plus the contribution of the small trial and
-  # cannot be raised beyond it. The attainable limit is reported rather than
-  # left to a search that would not terminate.
-  lower <- max(interval[1], max(floor_size))
-  upper <- max(interval[2], lower + 1)
-  largest <- power_at(upper)
-  if (largest$rejection < target) {
+  # cannot be raised beyond it. That limit does not depend on the size of the
+  # large trial, so it is read off the evaluation at the smallest size, and a
+  # target at or above it is reported rather than left to a search that would
+  # not terminate.
+  lower <- max(floor_size)
+  if (max_size < lower) {
+    stop("'max_size' must not be smaller than the small trial.")
+  }
+  start <- power_at(lower)
+  limit <- start$limit
+  if (limit <= target) {
     stop(sprintf(paste("the target power is not attainable at this cutpoint;",
                        "the power approaches %.4f as the large trial grows,",
                        "because the probability of expansion is %.4f."),
-                 largest$rejection, largest$go_probability))
+                 limit, start$go_probability))
   }
-  if (power_at(lower)$rejection < target) {
+  upper <- lower
+  if (start$rejection < target) {
+    # Bracket the solution by doubling the size of the large trial, as in
+    # Algorithm 1 of the article, and then bisect over whole numbers.
+    repeat {
+      lower <- upper
+      upper <- min(2 * upper, max_size)
+      if (power_at(upper)$rejection >= target) {
+        break
+      }
+      if (upper >= max_size) {
+        stop(sprintf(paste("the target power is not reached with %s patients",
+                           "per group in the large trial although the limit",
+                           "%.4f lies above it; increase 'max_size'."),
+                     format(max_size, scientific = FALSE), limit))
+      }
+    }
     while (upper - lower > 1) {
       middle <- floor((lower + upper) / 2)
       if (power_at(middle)$rejection >= target) {
@@ -100,8 +134,6 @@ adaptive2in1count_size <- function(rate1, rate2, dispersion1, dispersion2,
         lower <- middle
       }
     }
-  } else {
-    upper <- lower
   }
   size <- sizes_at(upper)
   final <- adaptive2in1count(rate1 = rate1, rate2 = rate2,
@@ -114,5 +146,5 @@ adaptive2in1count_size <- function(rate1, rate2, dispersion1, dispersion2,
                              small_endpoint = small_endpoint,
                              endpoints = endpoints)
   list(n3 = size, power = final$results$rejection,
-       expected_size = final$results$expected_size)
+       expected_size = final$results$expected_size, limit = limit)
 }

@@ -1,3 +1,21 @@
+# adaptive2in1count 0.2.0
+
+* `adaptive2in1count()` returns the limit of the rejection probability as the
+  large trial grows without bound in the new column `limit` of `results`. It is
+  the probability of expansion plus the contribution of the small trial
+  (equation (18) of the article) and does not depend on `n3`.
+* `adaptive2in1count_size()` now follows Algorithm 1 of the article. A target is
+  declared unattainable only when it is at or above the limit computed in
+  closed form, and otherwise the size is bracketed by doubling from the size of
+  the small trial without an upper end other than `max_size`. The first release
+  took the power at the upper end of `interval` (20000 patients per group) as
+  the limit, so a target reached only beyond that size was wrongly reported as
+  unattainable. The argument `interval` is replaced by `max_size`, and the
+  returned list also holds `limit`.
+* The documentation states that dropout is assumed to be independent of the
+  frailty and the event processes, and that under `endpoints = "shared"` the
+  events the analyses have in common also correlate the test statistics.
+
 # adaptive2in1count 0.1.0
 
 * First release.

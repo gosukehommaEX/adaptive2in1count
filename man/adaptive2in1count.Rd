@@ -71,7 +71,8 @@ trial, either   \code{"phase2"} or \code{"phase3"}.}
 
 \item{endpoints}{Relationship between the two endpoints, either
 \code{"distinct"} or \code{"shared"}. Under \code{"distinct"} the two
-endpoints count different events and are independent given the frailty.
+endpoints count different events and are independent given the frailty
+and the follow-up period.
 Under \code{"shared"} they count the same events over the two windows, so
 the Phase 2 count is part of the Phase 3 count. A single process then
 governs both endpoints, and the arguments \code{rate1},
@@ -81,7 +82,14 @@ governs both endpoints, and the arguments \code{rate1},
 \value{
 An object of class \code{adaptive2in1count} holding the data frame
 \code{results} with one row per cutpoint, together with the design inputs
-and the components returned by \code{design_components()}.
+and the components returned by \code{design_components()}. The columns of
+\code{results} are the cutpoint, the probability of expansion
+\code{go_probability}, the rejection probability \code{rejection} with
+its parts \code{rejection_small} and \code{rejection_large}, the limit
+\code{limit} that the rejection probability approaches as the large trial
+grows without bound, which is the probability of expansion plus
+\code{rejection_small} and does not depend on \code{n3}, and the
+expected total sample size \code{expected_size}.
 }
 \description{
 Evaluates a two-group 2-in-1 adaptive design in which the Phase 2 part and
@@ -101,9 +109,12 @@ Counts follow an additive gamma frailty model, so each endpoint is marginally
 negative binomial with its own dispersion. The two endpoints of a patient are
 correlated through the frailty they share and through the follow-up period
 they share. Each analysis conditions on the realised exposure through its
-offset, so only the frailty correlates the three log rate ratios, and the
-operating characteristics are obtained from their trivariate normal
-distribution. Setting
+offset, so the follow-up period does not correlate the three log rate
+ratios, which are correlated through the shared frailty and, when the
+analyses read the same events, through those events. The operating
+characteristics are obtained from their trivariate normal distribution.
+Dropout is assumed to be independent of the frailty and of the event
+processes. Setting
 \code{endpoints = "shared"} instead treats the two endpoints as the same
 event counted over the two windows, which covers a design whose three
 analyses read one endpoint.

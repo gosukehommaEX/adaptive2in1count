@@ -24,7 +24,7 @@ adaptive2in1count_size(
   small_endpoint = c("phase2", "phase3"),
   endpoints = c("distinct", "shared"),
   allocation = c(1, 1),
-  interval = c(10, 20000)
+  max_size = 1e+07
 )
 }
 \arguments{
@@ -73,7 +73,8 @@ trial, either   \code{"phase2"} or \code{"phase3"}.}
 
 \item{endpoints}{Relationship between the two endpoints, either
 \code{"distinct"} or \code{"shared"}. Under \code{"distinct"} the two
-endpoints count different events and are independent given the frailty.
+endpoints count different events and are independent given the frailty
+and the follow-up period.
 Under \code{"shared"} they count the same events over the two windows, so
 the Phase 2 count is part of the Phase 3 count. A single process then
 governs both endpoints, and the arguments \code{rate1},
@@ -84,13 +85,15 @@ governs both endpoints, and the arguments \code{rate1},
 and the control group, a vector of length two that is scaled to the
 returned size.}
 
-\item{interval}{Interval of per-group sizes searched for the solution. The
-search is a bisection over whole numbers, so the returned size is the
-smallest one in the interval that attains the target.}
+\item{max_size}{Largest per-group size of the large trial that the
+doubling may reach. It guards against a target so close to the limit that
+the required size is impractical, and an error is reported when the target
+is not reached at this size.}
 }
 \value{
 A list with the required per-group sizes in \code{n3}, the attained
-\code{power} and the expected total sample size in \code{expected_size}.
+\code{power}, the expected total sample size in \code{expected_size} and
+the limit of the power as the large trial grows in \code{limit}.
 }
 \description{
 Solves for the number of patients per group in the large trial at which the
@@ -101,9 +104,15 @@ should be checked with \code{adaptive2in1count()} after rounding.
 \details{
 Enlarging the large trial only helps when the trial expands, so the power
 approaches the probability of expansion plus the contribution of the small
-trial and cannot be raised beyond it. A target above that limit is reported
-as an error together with the limit, and a cutpoint that expands more often
-is then the remedy.
+trial and cannot be raised beyond it. This limit does not depend on the size
+of the large trial and is computed directly (the column \code{limit} of
+\code{adaptive2in1count()}). A target at or above the limit is reported as
+an error together with the limit, and a cutpoint that expands more often is
+then the remedy. Otherwise the size is bracketed by doubling it from the
+size of the small trial until the target is reached and then found by
+bisection over whole numbers, so the returned size is the smallest one that
+attains the target when the power increases with the size of the large
+trial.
 }
 \examples{
 adaptive2in1count_size(rate1 = 2.6, rate2 = 1.3, dispersion1 = 0.8,

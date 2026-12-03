@@ -59,7 +59,8 @@ a vector of length two giving the investigational and the control group.}
 
 \item{endpoints}{Relationship between the two endpoints, either
 \code{"distinct"} or \code{"shared"}. Under \code{"distinct"} the two
-endpoints count different events and are independent given the frailty.
+endpoints count different events and are independent given the frailty
+and the follow-up period.
 Under \code{"shared"} they count the same events over the two windows, so
 a single process governs both and the arguments \code{rate1},
 \code{dispersion1}, \code{shared} and \code{ratio1} are taken from
