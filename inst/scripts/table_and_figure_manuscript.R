@@ -102,6 +102,8 @@ write_tex_table <- function(mat, headers, aligns, file, caption, label,
 }
 
 fmt <- function(x, digits) formatC(x, format = "f", digits = digits)
+# Whole numbers of patients with a comma between thousands, as in the text.
+fmt_count <- function(x) prettyNum(fmt(x, 0), big.mark = ",")
 
 ## Figure 1. Maximum type I error rate against the cutpoint, for both
 ## reference designs and both configurations, with the false rejection rate
@@ -225,9 +227,9 @@ save_fig(fig5, "figure4_real_trial")
 t1 <- readRDS(file.path(data_dir, "operating_table.rds"))
 t1 <- t1[t1$endpoint == "phase2", ]
 mat1 <- cbind(fmt(t1$target, 2), fmt(t1$cutpoint, 3), fmt(t1$go_null, 3),
-              fmt(t1$type1, 4), fmt(t1$size_null, 0), fmt(t1$power, 3),
+              fmt(t1$type1, 4), fmt_count(t1$size_null), fmt(t1$power, 3),
               fmt(t1$power_small, 3), fmt(t1$limit, 3),
-              fmt(t1$size_alternative, 0),
+              fmt_count(t1$size_alternative),
               ifelse(is.na(t1$required), "---",
                      formatC(t1$required, format = "d", big.mark = ",")))
 head1 <- list(
@@ -314,7 +316,7 @@ mat4 <- cbind(ifelse(duplicated(t4$label), "", t4$label), fmt(t4$target, 2),
               fmt(t4$power_small, 3), fmt(t4$ceiling, 3),
               ifelse(is.na(t4$required), "---",
                      formatC(t4$required, format = "d", big.mark = ",")),
-              fmt(t4$size_alternative, 0))
+              fmt_count(t4$size_alternative))
 head4 <- list(
   c("", "\\multicolumn{2}{c}{Cutpoint}", "",
     "\\multicolumn{5}{c}{Under $\\mathrm{H}_1$}"),
@@ -322,27 +324,19 @@ head4 <- list(
     "$N$ for 0.9", "$\\mathrm{E}(N)$"))
 cap4 <- paste(
   "The tezepelumab program in severe asthma evaluated as a single 2-in-1",
-  "trial. The annualized rate of asthma exacerbations is read at an interim",
-  "analysis over half a year and at the final analysis over a year, so one",
-  "endpoint serves all three analyses. The Phase 3 assumptions are those of the",
-  "protocol of the confirmatory trial, a placebo rate of 0.9 events per year, a",
-  "dispersion parameter of 2.4 in the sense of Keene et al.\\ and of Zhu and",
-  "Lakkis and",
-  "therefore $\\nu = 1 / 2.4$ here, a rate ratio of 0.5 and a dropout",
-  "proportion of 0.1 spread uniformly over the year. The Phase 2 assumptions",
-  "are those of the earlier trial, a placebo rate of 0.7 events per year,",
-  "$\\nu = 1 / 0.7$, a rate ratio of 0.6 and the same dropout proportion.",
-  "The trial randomizes 138 patients",
-  "per group before the interim analysis and in the small trial and 530 per",
-  "group in the large trial, and the Wald test is applied at a one-sided",
-  "significance level of 0.025. The",
-  "cutpoint $C$ is chosen so that the",
-  "probability of expansion attains the value in the column headed target. The",
-  "column headed limit is the power that an arbitrarily large trial would",
-  "reach, the column headed $N$ for 0.9 is the total number of patients the",
-  "large trial needs for a power of 0.9, a dash marks a cutpoint whose",
-  "limit lies below that target, and $\\mathrm{E}(N)$ is the expected total",
-  "number of patients")
+  "trial, with the annualized rate of asthma exacerbations read over half a",
+  "year at the interim analysis and over a year at the final analysis. The",
+  "Phase 3 assumptions (a placebo rate of 0.9 events per year,",
+  "$\\nu = 1 / 2.4$ and a rate ratio of 0.5) and the Phase 2 assumptions",
+  "(0.7 events per year, $\\nu = 1 / 0.7$ and a rate ratio of 0.6) are those",
+  "of Section~\\ref{sec:example}, both with a dropout proportion of 0.1 spread",
+  "uniformly over the year. The trial randomizes 138 patients per group before",
+  "the interim analysis and in the small trial and 530 per group in the large",
+  "trial, and the one-sided level is 0.025. The cutpoint $C$ attains the",
+  "target probability of expansion, limit is the power of an arbitrarily large",
+  "trial, $N$ for 0.9 is the total size of the large trial that a power of 0.9",
+  "requires, a dash marking a cutpoint whose limit lies below 0.9, and",
+  "$\\mathrm{E}(N)$ is the expected total number of patients")
 write_tex_table(mat4, head4, "lrrrrrrrr",
                 file.path(res_dir, "table3_real_trial.tex"),
                 cap4, "tab:real",
