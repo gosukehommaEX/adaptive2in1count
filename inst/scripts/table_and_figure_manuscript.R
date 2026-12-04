@@ -246,7 +246,7 @@ cap1 <- paste(
   "small trial, limit is the power of an arbitrarily large trial",
   "\\eqref{eq:limit}, $\\mathrm{E}(N)$ is the expected total number of",
   "patients, and $N$ for 0.85 is the total size of the large trial that a power",
-  "of 0.85 requires, a dash marking a cutpoint whose limit lies below 0.85")
+  "of 0.85 requires, a dash marking a cutpoint whose limit does not exceed 0.85")
 write_tex_table(mat1, head1, "rrrrrrrrrr",
                 file.path(res_dir, "table1_operating_characteristics.tex"),
                 cap1, "tab:operating",
@@ -335,7 +335,7 @@ cap4 <- paste(
   "trial, and the one-sided level is 0.025. The cutpoint $C$ attains the",
   "target probability of expansion, limit is the power of an arbitrarily large",
   "trial, $N$ for 0.9 is the total size of the large trial that a power of 0.9",
-  "requires, a dash marking a cutpoint whose limit lies below 0.9, and",
+  "requires, a dash marking a cutpoint whose limit does not exceed 0.9, and",
   "$\\mathrm{E}(N)$ is the expected total number of patients")
 write_tex_table(mat4, head4, "lrrrrrrrr",
                 file.path(res_dir, "table3_real_trial.tex"),
