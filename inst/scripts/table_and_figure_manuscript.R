@@ -103,7 +103,7 @@ write_tex_table <- function(mat, headers, aligns, file, caption, label,
 
 fmt <- function(x, digits) formatC(x, format = "f", digits = digits)
 # Whole numbers of patients with a comma between thousands, as in the text.
-fmt_count <- function(x) prettyNum(fmt(x, 0), big.mark = ",")
+fmt_count <- function(x) trimws(prettyNum(fmt(x, 0), big.mark = ","))
 
 ## Figure 1. Maximum type I error rate against the cutpoint, for both
 ## reference designs and both configurations, with the false rejection rate
