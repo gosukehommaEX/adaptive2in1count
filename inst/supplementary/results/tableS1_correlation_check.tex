@@ -1,15 +1,15 @@
 \begin{table}[htbp]
 \centering
-\caption{Correlations of the interim statistic with the three final statistics obtained in closed form and from generated patients, for the two reference designs of the main text with both groups at the control rates. The generator repeats the model rather than calling the closed forms. Each statistic is the log rate ratio of the negative binomial model with an offset for the exposure and the dispersion held at its design value, and the small trial statistic is computed on each endpoint from the same patients. Each value uses 15,000 replications of a trial that randomizes 80, 120 and 300 (COPD) and 50, 100 and 300 (MS) patients per group before the interim analysis, in the small trial and in the large trial. The follow-up period is complete when $d = 0$ and exponential truncated at the year otherwise. The last column is the largest of the three absolute differences between the simulation and the closed form, each divided by the Monte Carlo standard error $(1 - \rho^2) / \sqrt{R}$ of a sample correlation $\rho$ at $R$ replications.}
+\caption{Correlations of the interim statistic with the three final statistics obtained in closed form (formula) and from generated patients, for the two reference designs of the main text with both groups at the control rates. The generator repeats the model rather than calling the closed forms. Each statistic is the log rate ratio of the negative binomial model with an offset for the exposure and the dispersion held at its design value, and the small trial statistic is computed on each endpoint from the same patients, which gives $\rho_{XY}$ in configurations A and B. Each value uses 15,000 replications of a trial that randomizes 80, 120 and 300 (COPD) and 50, 100 and 300 (MS) patients per group before the interim analysis, in the small trial and in the large trial. The follow-up period is complete when $d = 0$ and exponential truncated at the year otherwise. The column headed $|z|$ is the largest of the three absolute differences between the simulation and the closed form, each divided by the Monte Carlo standard error $(1 - \rho^2) / \sqrt{R}$ of a sample correlation $\rho$ at $R$ replications.}
 \label{tab:check}
 \vspace{0.6em}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lrrrrrrrrr}
 \hline
- &  &  & \multicolumn{2}{c}{$\rho_{XY}$, configuration A} & \multicolumn{2}{c}{$\rho_{XY}$, configuration B} & \multicolumn{2}{c}{$\rho_{XZ}$} &  \\
+ &  &  & \multicolumn{2}{c}{$\rho_{XY}$, A} & \multicolumn{2}{c}{$\rho_{XY}$, B} & \multicolumn{2}{c}{$\rho_{XZ}$} &  \\
 \cline{4-5}\cline{6-7}\cline{8-9}
-Design & $\tau_1$ & $d$ & Closed form & Simulated & Closed form & Simulated & Closed form & Simulated & Largest $|z|$ \\
+Design & $\tau_1$ & $d$ & Formula & Simulated & Formula & Simulated & Formula & Simulated & $|z|$ \\
 \hline
 COPD & 0.50 & 0.0 & 0.8165 & 0.8150 & 0.6948 & 0.6930 & 0.4394 & 0.4412 & 0.5 \\
  & 0.50 & 0.4 & 0.8165 & 0.8107 & 0.7182 & 0.7074 & 0.4542 & 0.4441 & 2.7 \\

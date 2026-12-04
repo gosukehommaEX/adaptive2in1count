@@ -15,6 +15,8 @@ Section 3.2  Type I error rate  (Figure 1)
   curves evaluated                           18
   largest maximum type I error rate          0.0250
   largest maximum false rejection rate, partial null 0.0250
+  points above the level of 0.025, global null 0 of 396
+  points above the level of 0.025, partial null 0 of 198
   copd, global null, small trial on phase2: smallest 0.0115 at C = 0.75 (dropout 0), largest 0.0250
   copd, global null, small trial on phase3: smallest 0.0147 at C = 0.75 (dropout 0.4), largest 0.0250
   ms, global null, small trial on phase2: smallest 0.0101 at C = 0.75 (dropout 0.4), largest 0.0247

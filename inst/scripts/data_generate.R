@@ -630,6 +630,13 @@ say("  largest maximum type I error rate          ",
     fmt(max(typeI_curve$type1[typeI_curve$hypothesis == "global"])))
 say("  largest maximum false rejection rate, partial null ",
     fmt(max(typeI_curve$type1[typeI_curve$hypothesis == "partial"])))
+# The largest maxima print as 0.0250 at four decimals, so the points above
+# the level are counted on the unrounded values.
+for (h in c("global", "partial")) {
+  rates <- typeI_curve$type1[typeI_curve$hypothesis == h]
+  say("  points above the level of ", alpha, ", ", h, " null ",
+      sum(rates > alpha), " of ", length(rates))
+}
 for (nm in names(designs)) {
   for (h in unique(typeI_curve$hypothesis[typeI_curve$design == nm])) {
     for (ep in c("phase2", "phase3")) {

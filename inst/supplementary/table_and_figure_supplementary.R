@@ -170,11 +170,11 @@ matS1 <- cbind(ifelse(duplicated(design_label), "", design_label),
                fmt(s1$closed_large, 4), fmt(s1$observed_large, 4),
                fmt(s1$largest_z, 1))
 headS1 <- list(
-  c("", "", "", "\\multicolumn{2}{c}{$\\rho_{XY}$, configuration A}",
-    "\\multicolumn{2}{c}{$\\rho_{XY}$, configuration B}",
+  c("", "", "", "\\multicolumn{2}{c}{$\\rho_{XY}$, A}",
+    "\\multicolumn{2}{c}{$\\rho_{XY}$, B}",
     "\\multicolumn{2}{c}{$\\rho_{XZ}$}", ""),
-  c("Design", "$\\tau_1$", "$d$", "Closed form", "Simulated", "Closed form",
-    "Simulated", "Closed form", "Simulated", "Largest $|z|$"))
+  c("Design", "$\\tau_1$", "$d$", "Formula", "Simulated", "Formula",
+    "Simulated", "Formula", "Simulated", "$|z|$"))
 # The design of the check is read from the data, so that the caption cannot
 # drift from the values that were simulated.
 sizes1 <- unique(s1[c("design", "n1", "n2", "n3")])
@@ -194,12 +194,14 @@ size_text <- function(nm) {
 }
 capS1 <- paste(
   "Correlations of the interim statistic with the three final statistics",
-  "obtained in closed form and from generated patients, for the two reference",
-  "designs of the main text with both groups at the control rates. The",
+  "obtained in closed form (formula) and from generated patients, for the two",
+  "reference designs of the main text with both groups at the control rates.",
+  "The",
   "generator repeats the model rather than calling the closed forms. Each",
   "statistic is the log rate ratio of the negative binomial model with an",
   "offset for the exposure and the dispersion held at its design value, and the",
-  "small trial statistic is computed on each endpoint from the same patients.",
+  "small trial statistic is computed on each endpoint from the same patients,",
+  "which gives $\\rho_{XY}$ in configurations A and B.",
   paste0("Each value uses ", format(planned, big.mark = ",",
                                     scientific = FALSE),
          " replications", usable_text, " of a trial that randomizes ",
@@ -207,7 +209,7 @@ capS1 <- paste(
          " (MS) patients per group"),
   "before the interim analysis, in the small trial and in the large trial. The",
   "follow-up period is complete when $d = 0$ and exponential truncated at the",
-  "year otherwise. The last column is the largest of the three absolute",
+  "year otherwise. The column headed $|z|$ is the largest of the three absolute",
   "differences between the simulation and the closed form, each divided by the",
   "Monte Carlo standard error $(1 - \\rho^2) / \\sqrt{R}$ of a sample",
   "correlation $\\rho$ at $R$ replications")
