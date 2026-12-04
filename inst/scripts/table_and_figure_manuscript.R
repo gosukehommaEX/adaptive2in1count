@@ -6,8 +6,19 @@
 
 library(ggplot2)
 
-data_dir <- file.path("inst", "scripts", "data")
-res_dir <- file.path("inst", "scripts", "results")
+# A trial run reads from and writes to trial_run/ beside the package root, as
+# data_generate.R does (see the top of that script).
+production <- isTRUE(getOption("adaptive2in1count.production", FALSE))
+data_dir <- if (production) {
+  file.path("inst", "scripts", "data")
+} else {
+  file.path("..", "trial_run", "scripts", "data")
+}
+res_dir <- if (production) {
+  file.path("inst", "scripts", "results")
+} else {
+  file.path("..", "trial_run", "scripts", "results")
+}
 dir.create(res_dir, recursive = TRUE, showWarnings = FALSE)
 
 pal2 <- c("#1B9E77", "#D95F02")
@@ -92,51 +103,53 @@ write_tex_table <- function(mat, headers, aligns, file, caption, label,
 
 fmt <- function(x, digits) formatC(x, format = "f", digits = digits)
 
-## Figure 1. Maximum type I error rate against the cutpoint.
+## Figure 1. Maximum type I error rate against the cutpoint, for both
+## reference designs and both configurations, with the false rejection rate
+## under the partial null hypothesis for the multiple sclerosis design.
 d1 <- readRDS(file.path(data_dir, "typeI_curve.rds"))
-d1$dispersion <- factor(d1$dispersion2, levels = c(0.5, 0.8, 1.5))
+d1$loss <- factor(d1$dropout, levels = c(0, 0.2, 0.4))
+d1$null <- factor(d1$hypothesis, levels = c("global", "partial"))
 d1$row <- factor(d1$endpoint, levels = c("phase2", "phase3"),
-                 labels = c("Small~trial~on~Phase~2",
-                            "Small~trial~on~Phase~3"))
-d1$col <- factor(d1$dropout, levels = c(0, 0.2, 0.4),
-                 labels = c("No~dropout", "italic(d) == 0.2",
-                            "italic(d) == 0.4"))
-lab_disp2 <- parse(text = c("nu[2] == 0.5", "nu[2] == 0.8",
-                            "nu[2] == 1.5"))
-fig1 <- ggplot(d1, aes(cutpoint, type1, colour = dispersion,
-                       linetype = dispersion)) +
+                 labels = c("Configuration~A", "Configuration~B"))
+d1$col <- factor(d1$design, levels = c("copd", "ms"),
+                 labels = c("COPD~(one~endpoint)", "MS~(two~endpoints)"))
+lab_loss <- parse(text = c("No~dropout", "italic(d) == 0.2",
+                           "italic(d) == 0.4"))
+lab_null <- c("Global null", "Partial null")
+fig1 <- ggplot(d1, aes(cutpoint, type1, colour = loss, linetype = null,
+                       group = interaction(loss, null))) +
   reference_line(0.025) +
   geom_line(linewidth = 1.2) +
   facet_grid(row ~ col, labeller = label_parsed) +
-  scale_colour_manual(values = pal3, labels = lab_disp2) +
-  scale_linetype_manual(values = lty3, labels = lab_disp2) +
+  scale_colour_manual(values = pal3, labels = lab_loss) +
+  scale_linetype_manual(values = c("solid", "dashed"), labels = lab_null) +
   scale_cutpoint +
+  guides(colour = guide_legend(order = 1), linetype = guide_legend(order = 2)) +
   labs(x = expression("Cutpoint " * italic(C) *
                         " for the observed rate ratio"),
        y = "Maximum type I error rate") +
-  theme_ms
+  theme_ms +
+  theme(legend.box = "vertical")
 save_fig(fig1, "figure1_type_one_error")
 
-## Figure 2. Power against the cutpoint, by treatment effect and dropout.
+## Figure 2. Power against the cutpoint, by treatment effect and dropout, for
+## the multiple sclerosis design in configuration A.
 d2 <- readRDS(file.path(data_dir, "power_curve.rds"))
 d2$loss <- factor(d2$dropout, levels = c(0, 0.2, 0.4))
 d2$row <- factor(d2$ratio2, levels = c(0.7, 0.8),
-                 labels = c("Phase~3~ratio == 0.70",
-                            "Phase~3~ratio == 0.80"))
-d2$col <- factor(d2$ratio1, levels = c(0.55, 0.65, 0.75),
-                 labels = c("Phase~2~ratio == 0.55",
-                            "Phase~2~ratio == 0.65",
-                            "Phase~2~ratio == 0.75"))
-lab_loss <- parse(text = c("No~dropout", "italic(d) == 0.2",
-                           "italic(d) == 0.4"))
+                 labels = c("Relapse~ratio == 0.70",
+                            "Relapse~ratio == 0.80"))
+d2$col <- factor(d2$ratio1, levels = c(0.4, 0.5, 0.6),
+                 labels = c("Lesion~ratio == 0.40",
+                            "Lesion~ratio == 0.50",
+                            "Lesion~ratio == 0.60"))
 fig2 <- ggplot(d2, aes(cutpoint, power, colour = loss, linetype = loss)) +
-  reference_line(0.85) +
+  reference_line(0.9) +
   geom_line(linewidth = 1.2) +
   facet_grid(row ~ col, labeller = label_parsed) +
   scale_colour_manual(values = pal3, labels = lab_loss) +
   scale_linetype_manual(values = lty3, labels = lab_loss) +
   scale_cutpoint +
-  scale_y_continuous(breaks = seq(0.2, 1, by = 0.2)) +
   labs(x = expression("Cutpoint " * italic(C) *
                         " for the observed rate ratio"),
        y = "Power") +
@@ -144,22 +157,22 @@ fig2 <- ggplot(d2, aes(cutpoint, power, colour = loss, linetype = loss)) +
 save_fig(fig2, "figure2_power")
 
 ## Figure 3. Within-patient correlation of the two counts, by its two
-## sources, against the correlation of the two estimated log rate ratios.
+## sources, against the correlation of the two estimated log rate ratios, for
+## the multiple sclerosis design.
 d3 <- readRDS(file.path(data_dir, "correlation_endpoint.rds"))
-keys3 <- d3[c("dropout", "shared", "window1", "dispersion2")]
+keys3 <- d3[c("dropout", "shared", "window1")]
 d3_long <- rbind(
   data.frame(keys3, quantity = "counts", value = d3$correlation),
   data.frame(keys3, quantity = "statistics", value = d3$statistic))
 d3_long$quantity <- factor(d3_long$quantity,
                            levels = c("counts", "statistics"))
-d3_long$frailty <- factor(d3_long$shared, levels = c(0, 0.23, 0.47, 0.7))
-d3_long$row <- factor(d3_long$dispersion2, levels = c(0.8, 1.5),
-                      labels = c("nu[2] == 0.8", "nu[2] == 1.5"))
+d3_long$frailty <- factor(round(d3_long$shared, 4),
+                          levels = round(c(0, 0.1, 0.2, 1 / 3), 4))
 d3_long$col <- factor(d3_long$window1, levels = c(0.25, 0.5, 1),
                       labels = c("tau[1] == 0.25", "tau[1] == 0.50",
                                  "tau[1] == 1.00"))
-lab_frailty <- parse(text = c("gamma == 0", "gamma == 0.23",
-                              "gamma == 0.47", "gamma == 0.70"))
+lab_frailty <- parse(text = c("gamma == 0", "gamma == 0.1", "gamma == 0.2",
+                              "gamma == 1/3"))
 lab_quantity <- c("Counts", "Estimated log rate ratios")
 fig3 <- ggplot(d3_long, aes(dropout, value, colour = frailty,
                             shape = frailty, linetype = quantity,
@@ -168,7 +181,7 @@ fig3 <- ggplot(d3_long, aes(dropout, value, colour = frailty,
   geom_point(size = 3,
              data = subset(d3_long, quantity == "counts" &
                              round(dropout * 100) %% 10 == 0)) +
-  facet_grid(row ~ col, labeller = label_parsed) +
+  facet_grid(. ~ col, labeller = label_parsed) +
   scale_colour_manual(values = pal4, labels = lab_frailty) +
   scale_shape_manual(values = shape4, labels = lab_frailty) +
   scale_linetype_manual(values = lty2, labels = lab_quantity) +
@@ -180,42 +193,9 @@ fig3 <- ggplot(d3_long, aes(dropout, value, colour = frailty,
        y = "Within-patient correlation") +
   theme_ms +
   theme(legend.box = "vertical")
-save_fig(fig3, "figure3_endpoint_correlation")
+save_fig(fig3, "figure3_endpoint_correlation", height = 6.5)
 
-## Figure 4. Correlation of the interim statistic with the two final
-## statistics under the two endpoint structures.
-d4 <- readRDS(file.path(data_dir, "correlation_shared.rds"))
-keys4 <- d4[c("n3", "dropout", "window1")]
-d4_long <- rbind(
-  data.frame(keys4, series = "shared_small", value = d4$shared_small),
-  data.frame(keys4, series = "shared_large", value = d4$shared_large),
-  data.frame(keys4, series = "distinct_small", value = d4$distinct_small),
-  data.frame(keys4, series = "distinct_large", value = d4$distinct_large))
-d4_long$series <- factor(d4_long$series,
-                         levels = c("shared_small", "shared_large",
-                                    "distinct_small", "distinct_large"))
-d4_long$row <- factor(d4_long$window1, levels = c(0.5, 1),
-                      labels = c("tau[1] == 0.50", "tau[1] == 1.00"))
-d4_long$col <- factor(d4_long$dropout, levels = c(0, 0.2, 0.4),
-                      labels = c("No~dropout", "italic(d) == 0.2",
-                                 "italic(d) == 0.4"))
-lab_series <- expression(rho[XY] * " one endpoint", rho[XZ] * " one endpoint",
-                         rho[XY] * " two endpoints",
-                         rho[XZ] * " two endpoints")
-fig4 <- ggplot(d4_long, aes(n3, value, colour = series, linetype = series)) +
-  geom_line(linewidth = 1.2) +
-  facet_grid(row ~ col, labeller = label_parsed) +
-  scale_colour_manual(values = pal4, labels = lab_series) +
-  scale_linetype_manual(values = lty4, labels = lab_series) +
-  expand_limits(y = 0) +
-  guides(colour = guide_legend(nrow = 2), linetype = guide_legend(nrow = 2)) +
-  labs(x = expression("Patients per group in the large trial, " *
-                        italic(n)[3 * "," * italic(j)]),
-       y = "Correlation with the interim statistic") +
-  theme_ms
-save_fig(fig4, "figure4_endpoint_structure")
-
-## Figure 5. Power of the tezepelumab design against the cutpoint.
+## Figure 4. Power of the tezepelumab design against the cutpoint.
 d5 <- readRDS(file.path(data_dir, "real_power_curve.rds"))
 d5$loss <- factor(d5$dropout, levels = c(0, 0.1, 0.2))
 d5$row <- factor(d5$label, levels = c("Phase 3 assumptions",
@@ -237,149 +217,97 @@ fig5 <- ggplot(d5, aes(cutpoint, rejection, colour = loss, linetype = loss)) +
                         " for the observed rate ratio"),
        y = "Power") +
   theme_ms
-save_fig(fig5, "figure5_real_trial")
+save_fig(fig5, "figure4_real_trial")
 
-## Table 1. Operating characteristics at calibrated cutpoints.
+## Table 1. Operating characteristics at calibrated cutpoints, with the limit
+## that the cutpoint places on the power and the size of the large trial that a
+## power of 0.85 requires.
 t1 <- readRDS(file.path(data_dir, "operating_table.rds"))
+t1 <- t1[t1$endpoint == "phase2", ]
 mat1 <- cbind(fmt(t1$target, 2), fmt(t1$cutpoint, 3), fmt(t1$go_null, 3),
-              fmt(t1$type1, 4), fmt(t1$size_null, 0),
-              fmt(t1$go_alternative, 2), fmt(t1$power, 3),
-              fmt(t1$power_small, 3), fmt(t1$power_large, 3),
-              fmt(t1$size_alternative, 0))
+              fmt(t1$type1, 4), fmt(t1$size_null, 0), fmt(t1$power, 3),
+              fmt(t1$power_small, 3), fmt(t1$limit, 3),
+              fmt(t1$size_alternative, 0),
+              ifelse(is.na(t1$required), "---",
+                     formatC(t1$required, format = "d", big.mark = ",")))
 head1 <- list(
   c("\\multicolumn{2}{c}{Cutpoint}", "\\multicolumn{3}{c}{Under $\\mathrm{H}_0$}",
     "\\multicolumn{5}{c}{Under $\\mathrm{H}_1$}"),
   c("Target", "$C$", "$\\Pr(\\mathrm{expand})$", "Type I", "$\\mathrm{E}(N)$",
-    "$\\Pr(\\mathrm{expand})$", "Power", "Small", "Large", "$\\mathrm{E}(N)$"))
+    "Power", "Small", "Limit", "$\\mathrm{E}(N)$", "$N$ for 0.85"))
 cap1 <- paste(
-  "Operating characteristics of the 2-in-1 adaptive design for count endpoints",
-  "in the reference chronic obstructive pulmonary disease setting. The Phase 2",
-  "endpoint has rate $\\theta_{2,1} = 2$ events per year in the control",
-  "group, dispersion",
-  "$\\nu_1 = 0.7$ and observation window $\\tau_1 = 0.5$ years, and the",
-  "Phase 3 endpoint has rate $\\theta_{2,2} = 1.3$ events per year in the",
-  "control group, dispersion",
-  "$\\nu_2 = 0.8$ and observation window $\\tau_2 = 1$ year. The shape of the",
-  "frailty component shared by the two endpoints is $\\gamma = 0.4$. The",
-  "follow-up period is exponential truncated at $\\tau_2$ with dropout",
-  "proportion $d = 0.3$. The trial randomizes 80 patients per group before the",
-  "interim analysis, 120 per group in the small trial and 750 per group in the",
-  "large trial, the small trial is analyzed on the Phase 2 endpoint",
-  "(configuration A), and the Wald test is applied at a one-sided",
-  "significance level of 0.025. The trial expands when the observed rate",
-  "ratio of the Phase 2",
-  "endpoint is at or below the cutpoint $C$, which is chosen so that the",
-  "probability of expansion attains the value in the column headed target when",
-  "the Phase 2 rate ratio is 0.65. $\\mathrm{H}_0$ is the global null",
-  "hypothesis, which sets both rate ratios to one, and $\\mathrm{H}_1$",
-  "sets the Phase 2 rate ratio to 0.65 and the Phase 3 rate ratio to 0.75. The",
-  "columns headed small and large split the power into the small trial and the",
-  "large trial, and $\\mathrm{E}(N)$ is the expected total number of patients")
+  "Operating characteristics of the chronic obstructive pulmonary disease",
+  "design of Section~\\ref{sec:settings} in configuration A. The cutpoint $C$",
+  "is chosen so that the probability of expansion under $\\mathrm{H}_1$ equals",
+  "the target. $\\mathrm{H}_0$ sets the rate ratio to one and",
+  "$\\mathrm{H}_1$ to 0.75. Small is the part of the power contributed by the",
+  "small trial, limit is the power of an arbitrarily large trial",
+  "\\eqref{eq:limit}, $\\mathrm{E}(N)$ is the expected total number of",
+  "patients, and $N$ for 0.85 is the total size of the large trial that a power",
+  "of 0.85 requires, a dash marking a cutpoint whose limit lies below 0.85")
 write_tex_table(mat1, head1, "rrrrrrrrrr",
                 file.path(res_dir, "table1_operating_characteristics.tex"),
                 cap1, "tab:operating",
                 clines = c("\\cline{1-2}\\cline{3-5}\\cline{6-10}", ""),
                 size = "\\footnotesize", colsep = "3pt")
 
-## Table 2. The ceiling that the cutpoint places on the power.
-t2 <- readRDS(file.path(data_dir, "ceiling_table.rds"))
-mat2 <- cbind(fmt(t2$target, 2), fmt(t2$cutpoint, 3),
-              fmt(t2$go_probability, 4), fmt(t2$power, 4),
-              fmt(t2$power_small, 4), fmt(t2$ceiling, 4),
-              ifelse(is.na(t2$required), "---",
-                     formatC(t2$required, format = "d", big.mark = ",")))
-head2 <- list(
-  c("\\multicolumn{2}{c}{Cutpoint}", "\\multicolumn{4}{c}{Power under $\\mathrm{H}_1$}",
-    ""),
-  c("Target", "$C$", "$\\Pr(\\mathrm{expand})$", "Attained", "Small",
-    "Limit", "$N$ for 0.85"))
-cap2 <- paste(
-  "Power of the 2-in-1 adaptive design against the cutpoint, with the limit",
-  "that the cutpoint places on it. The design is that of",
-  "Table~\\ref{tab:operating}, with the small trial analyzed on the Phase 2",
-  "endpoint, and the alternative sets the Phase 2 rate ratio",
-  "to 0.65 and the Phase 3 rate ratio to 0.75. The cutpoint $C$ is chosen so",
-  "that the probability of expansion attains the value in the column headed",
-  "target. The column headed attained is the power at 750 patients per group in",
-  "the large trial, the column headed small is the part of it contributed by",
-  "the small trial, and the column headed limit is the power that would be",
-  "reached if the large trial were made arbitrarily large. The last column is",
-  "the total number of patients $N$ the large trial needs for a power of 0.85,",
-  "and a dash marks a cutpoint whose limit lies below that target")
-write_tex_table(mat2, head2, "rrrrrrr",
-                file.path(res_dir, "table2_power_limit.tex"),
-                cap2, "tab:limit",
-                clines = c("\\cline{1-2}\\cline{3-6}", ""))
+## Table 2. Type I error rates by simulation, with the dispersion held at its
+## design value and estimated from the data.
+validation_file <- file.path(data_dir, "validation_table.rds")
+t3 <- if (file.exists(validation_file)) readRDS(validation_file) else NULL
+# The submitted version saved a table of another layout under the same name,
+# which is not read.
+if (is.null(t3) || !all(c("design", "sizes", "hypothesis") %in% names(t3))) {
+  message("Table 2 skipped: the simulations of data_generate.R are not ",
+          "finished")
+} else {
+  design3 <- c(copd = "COPD", ms = "MS")
+  hypothesis3 <- c(global = "$\\mathrm{H}_0$", partial = "partial null")
+  config3 <- c(phase2 = "A", phase3 = "B")
+  label3 <- paste0(design3[t3$design],
+                   ifelse(t3$sizes == "small", " small", ""), ", ",
+                   hypothesis3[t3$hypothesis], ", ", config3[t3$endpoint])
+  # The numbers of replications and the sizes are read from the data, so that
+  # the caption cannot drift from the values that were simulated.
+  count3 <- function(x) format(x, big.mark = ",", scientific = FALSE)
+  nsim3 <- unique(t3$nsim)
+  stopifnot(length(nsim3) == 1)
+  sizes3 <- unique(t3[t3$sizes == "small", c("design", "n1", "n2", "n3")])
+  stopifnot(nrow(sizes3) == 2)
+  small_text <- vapply(c("copd", "ms"), function(nm) {
+    s <- sizes3[sizes3$design == nm, ]
+    paste0(s$n1, ", ", s$n2, " and ", s$n3, " (", design3[[nm]], ")")
+  }, character(1))
+  mat3 <- cbind(ifelse(duplicated(label3), "", label3), fmt(t3$cutpoint, 1),
+                fmt(t3$approximate, 4), fmt(t3$known, 4), fmt(t3$se_known, 4),
+                fmt(t3$estimated, 4), fmt(t3$se_estimated, 4))
+  head3 <- list(
+    c("", "", "", "\\multicolumn{2}{c}{Dispersion known}",
+      "\\multicolumn{2}{c}{Dispersion estimated}"),
+    c("Scenario", "$C$", "Normal", "Simulated", "SE", "Simulated", "SE"))
+  cap3 <- paste(
+    "Type I error rate of the 2-in-1 adaptive design from the normal",
+    "approximation (normal) and by simulation, for the two reference designs of",
+    "Section~\\ref{sec:settings} and for smaller versions of them that",
+    "randomize",
+    paste0(small_text[["copd"]], " and ", small_text[["ms"]]),
+    "patients per group before the interim analysis, in the small trial and in",
+    "the large trial. $\\mathrm{H}_0$ sets every rate ratio to one. The partial",
+    "null sets the lesion rate ratio to 0.5 and the relapse rate ratio to one,",
+    "and the false rejections it counts are those of the large trial in",
+    "configuration A and all rejections in configuration B. Every generated",
+    "trial is analyzed by the negative binomial model with the dispersion held",
+    "at its design value or estimated, on the same generated trials. Each value",
+    paste0("uses ", count3(nsim3), " replications and the standard error (SE)"),
+    "is binomial")
+  write_tex_table(mat3, head3, "lrrrrrr",
+                  file.path(res_dir, "table2_validation.tex"),
+                  cap3, "tab:validation",
+                  clines = c("\\cline{4-5}\\cline{6-7}", ""),
+                  size = "\\footnotesize", colsep = "3pt", stretch = "0.85")
+}
 
-## Table 3. The normal approximation against simulation.
-t3 <- readRDS(file.path(data_dir, "validation_table.rds"))
-# The scenario labels carry the design, the hypothesis and the dropout
-# proportion, which is more compact than a sentence and keeps the table inside
-# the text width.
-short3 <- c(
-  "Reference design, global null" = "Reference, $\\mathrm{H}_0$, $d = 0$",
-  "Reference design, global null, dropout 0.3" = "Reference, $\\mathrm{H}_0$, $d = 0.3$",
-  "Reference design, both endpoints, dropout 0.3" =
-    "Reference, $\\mathrm{H}_1$, $d = 0.3$",
-  "Reference design, both endpoints, dropout 0.5" =
-    "Reference, $\\mathrm{H}_1$, $d = 0.5$",
-  "Small design, global null, dropout 0.3" = "Small, $\\mathrm{H}_0$, $d = 0.3$",
-  "Small design, both endpoints, dropout 0.3" = "Small, $\\mathrm{H}_1$, $d = 0.3$",
-  "Shared endpoint, global null, dropout 0.3" =
-    "Shared, $\\mathrm{H}_0$, $d = 0.3$, $\\tau_1 = 0.5$",
-  "Shared endpoint, both windows, dropout 0.3" =
-    "Shared, $\\mathrm{H}_1$, $d = 0.3$, $\\tau_1 = 0.5$",
-  "Shared endpoint, one window, dropout 0.3" =
-    "Shared, $\\mathrm{H}_1$, $d = 0.3$, $\\tau_1 = 1$")
-stopifnot(all(t3$label %in% names(short3)))
-# The numbers of replications are read from the data, so that the caption
-# cannot drift from the values that were simulated.
-count3 <- function(x) format(x, big.mark = ",", scientific = FALSE)
-nsim_null <- unique(t3$nsim[grepl("global null", t3$label)])
-alternative3 <- "^(Reference design|Shared endpoint), (both|one)"
-nsim_reference <- unique(t3$nsim[grepl(alternative3, t3$label)])
-nsim_small <- unique(t3$nsim[grepl("^Small design, both", t3$label)])
-stopifnot(length(nsim_null) == 1, length(nsim_reference) == 1,
-          length(nsim_small) == 1)
-label3 <- unname(short3[t3$label])
-mat3 <- cbind(ifelse(duplicated(label3), "", label3), fmt(t3$cutpoint, 1),
-              fmt(t3$approximate, 4), fmt(t3$known, 4), fmt(t3$se_known, 4),
-              fmt(t3$estimated, 4), fmt(t3$se_estimated, 4))
-head3 <- list(
-  c("", "", "", "\\multicolumn{2}{c}{Dispersion known}",
-    "\\multicolumn{2}{c}{Dispersion estimated}"),
-  c("Scenario", "$C$", "Normal", "Simulated", "SE", "Simulated", "SE"))
-cap3 <- paste(
-  "Rejection probability of the 2-in-1 adaptive design obtained from the normal",
-  "approximation and by simulation, for the design of",
-  "Table~\\ref{tab:operating} and for a small design that randomizes 30",
-  "patients per group before the interim analysis, 45 per group in the small",
-  "trial and 200 per group in the large trial. The column headed normal is the",
-  "closed form. The simulated columns fit the",
-  "negative binomial model to every generated trial, holding the dispersion at",
-  "the design value in the first pair of columns and estimating it from the",
-  "data in the second pair. The two pairs are computed on the same generated",
-  "trials and differ only in the analysis. The rows headed reference and small",
-  "have two endpoints that count different events, with the small trial",
-  "analyzed on the Phase 2 endpoint, and the rows headed shared",
-  "have one endpoint counted over the interim window $\\tau_1$ and over the",
-  "year, with rate 1.3 events per year and dispersion 0.8, and the small trial",
-  "reads the interim window (configuration A). $\\mathrm{H}_0$ sets the rate",
-  "ratios to one, $\\mathrm{H}_1$ sets the Phase 2 rate ratio to 0.65 and the Phase 3",
-  "rate ratio to 0.75 for two endpoints and sets the single rate ratio to 0.75",
-  "for a shared endpoint. Each simulated value uses",
-  paste0(count3(nsim_null), " replications under $\\mathrm{H}_0$ and, under"),
-  paste0("$\\mathrm{H}_1$, ", count3(nsim_reference),
-         " for the reference design and the shared endpoint and ",
-         count3(nsim_small), " for the small design,"),
-  "and the standard error is binomial")
-write_tex_table(mat3, head3, "lrrrrrr",
-                file.path(res_dir, "table3_validation.tex"),
-                cap3, "tab:validation",
-                clines = c("\\cline{4-5}\\cline{6-7}", ""),
-                size = "\\footnotesize", colsep = "3pt", stretch = "0.85")
-
-## Table 4. The tezepelumab design at calibrated cutpoints.
+## Table 3. The tezepelumab design at calibrated cutpoints.
 t4 <- readRDS(file.path(data_dir, "real_table.rds"))
 mat4 <- cbind(ifelse(duplicated(t4$label), "", t4$label), fmt(t4$target, 2),
               fmt(t4$cutpoint, 3), fmt(t4$type1, 4), fmt(t4$power, 3),
@@ -416,7 +344,7 @@ cap4 <- paste(
   "limit lies below that target, and $\\mathrm{E}(N)$ is the expected total",
   "number of patients")
 write_tex_table(mat4, head4, "lrrrrrrrr",
-                file.path(res_dir, "table4_real_trial.tex"),
+                file.path(res_dir, "table3_real_trial.tex"),
                 cap4, "tab:real",
                 clines = c("\\cline{2-3}\\cline{5-9}", ""),
                 size = "\\footnotesize", colsep = "3pt", stretch = "0.85")

@@ -1,43 +1,42 @@
 Numbers quoted by the Supporting Information
-Written by inst/supplementary/data_generate.R on 2026-10-12
+Written by inst/supplementary/data_generate.R on 2026-12-04
 
 Figure S1  Required size against the dropout proportion
-  ratio1 0.55 ratio2 0.7: large trial from 784 with no dropout to 904 at a dropout proportion of 0.3 and 1,022 at 0.5, a rise of 15 and 30 per cent
-            expected sample size from 730 to 838 and 944
-  ratio1 0.55 ratio2 0.75: large trial from 1,190 with no dropout to 1,368 at a dropout proportion of 0.3 and 1,546 at 0.5, a rise of 15 and 30 per cent
-            expected sample size from 1,095 to 1,255 and 1,415
-  ratio1 0.55 ratio2 0.8: large trial from 1,952 with no dropout to 2,244 at a dropout proportion of 0.3 and 2,530 at 0.5, a rise of 15 and 30 per cent
-            expected sample size from 1,781 to 2,044 and 2,301
-  ratio1 0.65 ratio2 0.7: large trial from 846 with no dropout to 962 at a dropout proportion of 0.3 and 1,076 at 0.5, a rise of 14 and 27 per cent
-            expected sample size from 785 to 890 and 992
-  ratio1 0.65 ratio2 0.75: large trial from 1,282 with no dropout to 1,456 at a dropout proportion of 0.3 and 1,626 at 0.5, a rise of 14 and 27 per cent
-            expected sample size from 1,178 to 1,334 and 1,487
-  ratio1 0.65 ratio2 0.8: large trial from 2,106 with no dropout to 2,386 at a dropout proportion of 0.3 and 2,662 at 0.5, a rise of 13 and 26 per cent
-            expected sample size from 1,919 to 2,171 and 2,420
-  ratio1 0.75 ratio2 0.7: large trial from 854 with no dropout to 968 at a dropout proportion of 0.3 and 1,080 at 0.5, a rise of 13 and 26 per cent
-            expected sample size from 793 to 895 and 996
-  ratio1 0.75 ratio2 0.75: large trial from 1,294 with no dropout to 1,466 at a dropout proportion of 0.3 and 1,634 at 0.5, a rise of 13 and 26 per cent
-            expected sample size from 1,189 to 1,343 and 1,495
-  ratio1 0.75 ratio2 0.8: large trial from 2,124 with no dropout to 2,402 at a dropout proportion of 0.3 and 2,674 at 0.5, a rise of 13 and 26 per cent
-            expected sample size from 1,936 to 2,186 and 2,431
+  small trial on phase2, ratio 0.7: large trial from 816 with no dropout to 926 at a dropout proportion of 0.3 and 1,036 at 0.5, a rise of 13 and 27 per cent
+            expected sample size from 758 to 857 and 956
+  small trial on phase2, ratio 0.75: large trial from 1,252 with no dropout to 1,418 at a dropout proportion of 0.3 and 1,582 at 0.5, a rise of 13 and 26 per cent
+            expected sample size from 1,151 to 1,300 and 1,448
+  small trial on phase2, ratio 0.8: large trial from 2,076 with no dropout to 2,348 at a dropout proportion of 0.3 and 2,616 at 0.5, a rise of 13 and 26 per cent
+            expected sample size from 1,892 to 2,137 and 2,378
+  small trial on phase3, ratio 0.7: large trial from 794 with no dropout to 912 at a dropout proportion of 0.3 and 1,026 at 0.5, a rise of 15 and 29 per cent
+            expected sample size from 739 to 845 and 947
+  small trial on phase3, ratio 0.75: large trial from 1,240 with no dropout to 1,412 at a dropout proportion of 0.3 and 1,578 at 0.5, a rise of 14 and 27 per cent
+            expected sample size from 1,140 to 1,295 and 1,444
+  small trial on phase3, ratio 0.8: large trial from 2,070 with no dropout to 2,344 at a dropout proportion of 0.3 and 2,614 at 0.5, a rise of 13 and 26 per cent
+            expected sample size from 1,887 to 2,134 and 2,377
 
 Figure S2  Correlation of the interim with the two final statistics
-  small trial on phase2, dropout 0: rho_XY 0.816, rho_XZ from 0.263 to 0.096, within-patient correlation 0.323
-  small trial on phase2, dropout 0.2: rho_XY 0.816, rho_XZ from 0.256 to 0.093, within-patient correlation 0.328
-  small trial on phase2, dropout 0.4: rho_XY 0.816, rho_XZ from 0.247 to 0.090, within-patient correlation 0.333
-  small trial on phase3, dropout 0: rho_XY 0.263, rho_XZ from 0.263 to 0.096, within-patient correlation 0.323
-  small trial on phase3, dropout 0.2: rho_XY 0.256, rho_XZ from 0.256 to 0.093, within-patient correlation 0.328
-  small trial on phase3, dropout 0.4: rho_XY 0.247, rho_XZ from 0.247 to 0.090, within-patient correlation 0.333
+  ms, dropout 0: rho_XY 0.707 (A) and 0.145 (B), rho_XZ from 0.145 at n3 100 to 0.048 at n3 900
+  ms, dropout 0.2: rho_XY 0.707 (A) and 0.139 (B), rho_XZ from 0.139 at n3 100 to 0.046 at n3 900
+  ms, dropout 0.4: rho_XY 0.707 (A) and 0.133 (B), rho_XZ from 0.133 at n3 100 to 0.044 at n3 900
+  copd, dropout 0: rho_XY 0.816 (A) and 0.695 (B), rho_XZ from 0.695 at n3 120 to 0.254 at n3 900
+  copd, dropout 0.2: rho_XY 0.816 (A) and 0.706 (B), rho_XZ from 0.706 at n3 120 to 0.258 at n3 900
+  copd, dropout 0.4: rho_XY 0.816 (A) and 0.718 (B), rho_XZ from 0.718 at n3 120 to 0.262 at n3 900
 
 Table S1  Measured gap between the closed forms and the simulation
-  distinct, window1 0.5, dropout 0: largest gap 0.0026, largest gap in standard errors 0.95
-  shared, window1 0.5, dropout 0: largest gap 0.0123, largest gap in standard errors 1.87
-  distinct, window1 0.5, dropout 0.4: largest gap 0.0049, largest gap in standard errors 1.78
-  shared, window1 0.5, dropout 0.4: largest gap 0.0031, largest gap in standard errors 0.48
-  distinct, window1 1, dropout 0: largest gap 0.0109, largest gap in standard errors 1.39
-  shared, window1 1, dropout 0: largest gap 0.0069, largest gap in standard errors 1.18
-  distinct, window1 1, dropout 0.4: largest gap 0.0042, largest gap in standard errors 1.53
-  shared, window1 1, dropout 0.4: largest gap 0.0142, largest gap in standard errors 2.37
-  largest gap                                0.0142
-  largest gap in standard errors             2.37
+  ms, window1 0.5, dropout 0: largest gap 0.0114, largest gap in standard errors 1.41
+  copd, window1 0.5, dropout 0: largest gap 0.0018, largest gap in standard errors 0.55
+  ms, window1 0.5, dropout 0.4: largest gap 0.0068, largest gap in standard errors 0.85
+  copd, window1 0.5, dropout 0.4: largest gap 0.0108, largest gap in standard errors 2.73
+  ms, window1 1, dropout 0: largest gap 0.0077, largest gap in standard errors 0.97
+  copd, window1 1, dropout 0: largest gap 0.0051, largest gap in standard errors 1.57
+  ms, window1 1, dropout 0.4: largest gap 0.0037, largest gap in standard errors 0.92
+  copd, window1 1, dropout 0.4: largest gap 0.0043, largest gap in standard errors 1.56
+  largest gap                                0.0114
+  largest gap in standard errors             2.73
   replications per setting                   15000, usable at least 15000
+
+Table S2  Power by simulation
+  cells                                      24
+  largest gap, dispersion known 0.0065 (1.40 standard errors), estimated 0.0092 (1.98 standard errors)
+  cells in which estimating the dispersion raises the power 23 of 24, largest increase 0.0033

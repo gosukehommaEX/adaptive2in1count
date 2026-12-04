@@ -1,101 +1,110 @@
 Numbers quoted by the main text
-Written by inst/scripts/data_generate.R on 2026-10-14
+Written by inst/scripts/data_generate.R on 2026-12-04
+
+Section 3.1  Settings
+  copd, small trial on phase2: rho_XY 0.816, rho_XZ 0.285
+  copd, small trial on phase3: rho_XY 0.712, rho_XZ 0.285
+  ms, small trial on phase2: rho_XY 0.707, rho_XZ 0.049
+  ms, small trial on phase3: rho_XY 0.139, rho_XZ 0.049
+  copd, small trial on phase2, target expansion probability 0.90: cutpoint 1.082, power 0.8592, limit 0.9000, type I error rate 0.0210, E(N) under H1 1374, under H0 1013
+  copd, small trial on phase3, target expansion probability 0.90: cutpoint 1.082, power 0.8601, limit 0.9010, type I error rate 0.0211, E(N) under H1 1374, under H0 1013
+  ms, small trial on phase2, target expansion probability 0.90: cutpoint 0.800, power 0.9023, limit 0.9247, type I error rate 0.0097, E(N) under H1 1460, under H0 575
+  ms, small trial on phase3, target expansion probability 0.90: cutpoint 0.800, power 0.8986, limit 0.9209, type I error rate 0.0231, E(N) under H1 1460, under H0 575
 
 Section 3.2  Type I error rate  (Figure 1)
-  combinations evaluated                     594
+  curves evaluated                           18
   largest maximum type I error rate          0.0250
-  smallest, small trial on phase2          0.0072
-  smallest, small trial on phase3          0.0208
-  relative change across dropout, median     0.0028
-  relative change across dropout, largest    0.0779
-  relative change across dropout at a single combination of nuisance rates, combinations 1782
-  relative change across dropout at a single combination, median  0.0035
-  relative change across dropout at a single combination, largest 0.1039
-    at dispersion2 1.5, small trial on phase2, rates 1.2 and 0.8, C = 0.60: 0.01263 0.01209 0.01144 at dropout 0 0.2 0.4
+  largest maximum false rejection rate, partial null 0.0250
+  copd, global null, small trial on phase2: smallest 0.0115 at C = 0.75 (dropout 0), largest 0.0250
+  copd, global null, small trial on phase3: smallest 0.0147 at C = 0.75 (dropout 0.4), largest 0.0250
+  ms, global null, small trial on phase2: smallest 0.0101 at C = 0.75 (dropout 0.4), largest 0.0247
+  ms, global null, small trial on phase3: smallest 0.0241 at C = 0.95 (dropout 0), largest 0.0250
+  ms, partial null, small trial on phase2: smallest 0.0089 at C = 0.40 (dropout 0), largest 0.0250
+  ms, partial null, small trial on phase3: smallest 0.0241 at C = 0.50 (dropout 0), largest 0.0250
+  relative change of the maximum across dropout, median     0.0017
+  relative change of the maximum across dropout, largest    0.0769
+  relative change across dropout at a single combination of nuisance parameters, combinations 4158
+  relative change across dropout at a single combination, median  0.0022
+  relative change across dropout at a single combination, largest 0.0809
+    at copd, global null, small trial on phase2, rates 0.8 and 0.8, dispersion2 1.5, C = 0.55: 0.01743 0.01684 0.01612 at dropout 0 0.2 0.4
   largest type I error rate at a single combination 0.0250
 
-Section 3.3  Power and the cutpoint  (Figure 2, Tables 1 and 2)
-  dip: ratio1 0.55 ratio2 0.8 dropout 0  from 0.771 at C = 0.40 to 0.723 at C = 0.590, largest power 0.844
-  dip: ratio1 0.65 ratio2 0.8 dropout 0  from 0.525 at C = 0.40 to 0.509 at C = 0.545, largest power 0.844
-  dip: ratio1 0.75 ratio2 0.8 dropout 0  from 0.281 at C = 0.40 to 0.278 at C = 0.508, largest power 0.844
-  dip: ratio1 0.55 ratio2 0.8 dropout 0.2  from 0.750 at C = 0.40 to 0.693 at C = 0.593, largest power 0.816
-  dip: ratio1 0.65 ratio2 0.8 dropout 0.2  from 0.508 at C = 0.40 to 0.488 at C = 0.548, largest power 0.816
-  dip: ratio1 0.75 ratio2 0.8 dropout 0.2  from 0.272 at C = 0.40 to 0.268 at C = 0.510, largest power 0.815
-  dip: ratio1 0.55 ratio2 0.7 dropout 0.4  from 0.745 at C = 0.40 to 0.745 at C = 0.428, largest power 0.990
-  dip: ratio1 0.55 ratio2 0.8 dropout 0.4  from 0.723 at C = 0.40 to 0.656 at C = 0.595, largest power 0.778
-  dip: ratio1 0.65 ratio2 0.8 dropout 0.4  from 0.485 at C = 0.40 to 0.461 at C = 0.551, largest power 0.778
-  dip: ratio1 0.75 ratio2 0.8 dropout 0.4  from 0.260 at C = 0.40 to 0.255 at C = 0.513, largest power 0.778
-  fall on a cutpoint step of 0.001: ratio1 0.55 ratio2 0.7 dropout 0 from C = 0.400 to 0.418 in 1 run(s), fall 2.25e-05
-  fall on a cutpoint step of 0.001: ratio1 0.55 ratio2 0.8 dropout 0 from C = 0.400 to 0.590 in 1 run(s), fall 4.86e-02
-  fall on a cutpoint step of 0.001: ratio1 0.65 ratio2 0.8 dropout 0 from C = 0.400 to 0.545 in 1 run(s), fall 1.60e-02
-  fall on a cutpoint step of 0.001: ratio1 0.75 ratio2 0.8 dropout 0 from C = 0.400 to 0.508 in 1 run(s), fall 3.05e-03
-  fall on a cutpoint step of 0.001: ratio1 0.55 ratio2 0.7 dropout 0.2 from C = 0.400 to 0.423 in 1 run(s), fall 5.86e-05
-  fall on a cutpoint step of 0.001: ratio1 0.55 ratio2 0.8 dropout 0.2 from C = 0.400 to 0.593 in 1 run(s), fall 5.68e-02
-  fall on a cutpoint step of 0.001: ratio1 0.65 ratio2 0.8 dropout 0.2 from C = 0.400 to 0.548 in 1 run(s), fall 1.97e-02
-  fall on a cutpoint step of 0.001: ratio1 0.75 ratio2 0.8 dropout 0.2 from C = 0.400 to 0.510 in 1 run(s), fall 4.04e-03
-  fall on a cutpoint step of 0.001: ratio1 0.55 ratio2 0.7 dropout 0.4 from C = 0.400 to 0.428 in 1 run(s), fall 1.50e-04
-  fall on a cutpoint step of 0.001: ratio1 0.55 ratio2 0.8 dropout 0.4 from C = 0.400 to 0.595 in 1 run(s), fall 6.67e-02
-  fall on a cutpoint step of 0.001: ratio1 0.65 ratio2 0.8 dropout 0.4 from C = 0.400 to 0.551 in 1 run(s), fall 2.44e-02
-  fall on a cutpoint step of 0.001: ratio1 0.75 ratio2 0.8 dropout 0.4 from C = 0.400 to 0.513 in 1 run(s), fall 5.46e-03
-  upper row of Figure 2 (ratio2 0.7), cutpoint step 0.001: curves that fall 3 of 9, ratio1 0.55, falls start at C = 0.400 and end by C = 0.428, largest fall 1.50e-04
-  type I error rate over the calibrated cutpoints, smallest 0.0074 largest 0.0182
-  contribution of the small trial, largest    0.228 smallest 0.000
-  target 0.80: cutpoint 0.815, power 0.769, E(N) under H1 1248, E(N) under H0 505
-  target 0.90: cutpoint 0.917, power 0.855, E(N) under H1 1374, E(N) under H0 702
-  partial null, Phase 2 ratio 0.65 and Phase 3 ratio 1, at C = 0.917: false rejection with the small trial on phase2 0.0234 and on phase3 0.0241
-  largest ceiling among targets of 0.80 or less 0.8087
-  target 0.85: patients in the large trial for a power of 0.85 2,418
-  target 0.90: patients in the large trial for a power of 0.85 1,456
-  target 0.95: patients in the large trial for a power of 0.85 1,202
+Section 3.3  Power and the cutpoint  (Figure 2, Table 1)
+  dip: ratio1 0.4 ratio2 0.8 dropout 0  from 0.825 at C = 0.40 to 0.742 at C = 0.729, 0.749 at C = 2.00, largest power 0.825
+  dip: ratio1 0.5 ratio2 0.8 dropout 0  from 0.712 at C = 0.40 to 0.669 at C = 0.576, 0.749 at C = 2.00, largest power 0.749
+  dip: ratio1 0.6 ratio2 0.8 dropout 0  from 0.494 at C = 0.40 to 0.486 at C = 0.474, 0.749 at C = 2.00, largest power 0.749
+  dip: ratio1 0.4 ratio2 0.7 dropout 0.2  from 0.929 at C = 0.40 to 0.929 at C = 0.438, 0.975 at C = 2.00, largest power 0.975
+  dip: ratio1 0.4 ratio2 0.8 dropout 0.2  from 0.802 at C = 0.40 to 0.703 at C = 0.754, 0.709 at C = 2.00, largest power 0.802
+  dip: ratio1 0.5 ratio2 0.8 dropout 0.2  from 0.694 at C = 0.40 to 0.638 at C = 0.596, 0.709 at C = 2.00, largest power 0.709
+  dip: ratio1 0.6 ratio2 0.8 dropout 0.2  from 0.482 at C = 0.40 to 0.470 at C = 0.492, 0.709 at C = 2.00, largest power 0.709
+  dip: ratio1 0.4 ratio2 0.7 dropout 0.4  from 0.917 at C = 0.40 to 0.914 at C = 0.467, 0.958 at C = 2.00, largest power 0.958
+  dip: ratio1 0.4 ratio2 0.8 dropout 0.4  from 0.772 at C = 0.40 to 0.654 at C = 0.783, 0.660 at C = 2.00, largest power 0.772
+  dip: ratio1 0.5 ratio2 0.8 dropout 0.4  from 0.672 at C = 0.40 to 0.599 at C = 0.621, 0.659 at C = 2.00, largest power 0.672
+  dip: ratio1 0.6 ratio2 0.8 dropout 0.4  from 0.467 at C = 0.40 to 0.448 at C = 0.512, 0.659 at C = 2.00, largest power 0.659
+  fall on a cutpoint step of 0.001: ratio1 0.4 ratio2 0.7 dropout 0 from C = 0.400 to 0.414 in 1 run(s), fall 6.34e-05
+  fall on a cutpoint step of 0.001: ratio1 0.4 ratio2 0.8 dropout 0 from C = 0.400 to 0.729 in 1 run(s), fall 8.35e-02
+  fall on a cutpoint step of 0.001: ratio1 0.5 ratio2 0.8 dropout 0 from C = 0.400 to 0.576 in 1 run(s), fall 4.35e-02
+  fall on a cutpoint step of 0.001: ratio1 0.6 ratio2 0.8 dropout 0 from C = 0.400 to 0.474 in 1 run(s), fall 7.26e-03
+  fall on a cutpoint step of 0.001: ratio1 0.4 ratio2 0.7 dropout 0.2 from C = 0.400 to 0.438 in 1 run(s), fall 5.74e-04
+  fall on a cutpoint step of 0.001: ratio1 0.4 ratio2 0.8 dropout 0.2 from C = 0.400 to 0.754 in 1 run(s), fall 9.89e-02
+  fall on a cutpoint step of 0.001: ratio1 0.5 ratio2 0.8 dropout 0.2 from C = 0.400 to 0.596 in 1 run(s), fall 5.61e-02
+  fall on a cutpoint step of 0.001: ratio1 0.6 ratio2 0.8 dropout 0.2 from C = 0.400 to 0.492 in 1 run(s), fall 1.17e-02
+  fall on a cutpoint step of 0.001: ratio1 0.4 ratio2 0.7 dropout 0.4 from C = 0.400 to 0.467 in 1 run(s), fall 2.29e-03
+  fall on a cutpoint step of 0.001: ratio1 0.4 ratio2 0.8 dropout 0.4 from C = 0.400 to 0.783 in 1 run(s), fall 1.18e-01
+  fall on a cutpoint step of 0.001: ratio1 0.5 ratio2 0.8 dropout 0.4 from C = 0.400 to 0.621 in 1 run(s), fall 7.27e-02
+  fall on a cutpoint step of 0.001: ratio1 0.6 ratio2 0.8 dropout 0.4 from C = 0.400 to 0.512 in 1 run(s), fall 1.87e-02
+  upper row of Figure 2 (ratio2 0.7), cutpoint step 0.001: curves that fall 3 of 9, ratio1 0.4, falls start at C = 0.400 and end by C = 0.467, largest fall 2.29e-03
+  chronic obstructive pulmonary disease design, rate ratios 0.65 0.7 0.75 0.8, dropout 0 0.3 0.5, both configurations, cutpoint step 0.001: curves that fall 3 of 24, largest fall 3.33e-05
+  Table 1, type I error rate over the calibrated cutpoints, smallest 0.0105 largest 0.0229
+  Table 1, contribution of the small trial, largest    0.051 smallest 0.000
+  Table 1, target 0.80: cutpoint 0.954, power 0.768, E(N) under H1 1248, E(N) under H0 784
+  Table 1, target 0.90: cutpoint 1.082, power 0.859, E(N) under H1 1374, E(N) under H0 1013
+  Table 1, largest limit among targets of 0.80 or less 0.8004
+  Table 1, target 0.85: patients in the large trial for a power of 0.85 3,548
+  Table 1, target 0.90: patients in the large trial for a power of 0.85 1,418
+  Table 1, target 0.95: patients in the large trial for a power of 0.85 1,176
+  small trial on phase3, largest gap in power from Table 1 over the targets 0.0568, in type I error rate 0.0038
+  multiple sclerosis, partial null, lesion ratio 0.5 and relapse ratio 1, at the cutpoint 0.800 of target 0.90: false rejection with the small trial on phase2 0.0230
+  multiple sclerosis, partial null, lesion ratio 0.5 and relapse ratio 1, at the cutpoint 0.800 of target 0.90: false rejection with the small trial on phase3 0.0243
 
-Section 3.4  The two sources of correlation  (Figures 3 and 4)
-  window1 0.25: correlation with no shared frailty rises from 0.000 to 0.030
-            with the largest shared frailty, from 0.475 to 0.430
-            with a shared frailty of 0.23 and no dropout 0.156
+Section 3.4  The two sources of correlation  (Figure 3)
+  window1 0.25: correlation with no shared frailty rises from 0.000 to 0.026
+            with the largest shared frailty, from 0.332 to 0.307
             statistics with no shared frailty, largest absolute value 0.000
-            statistics with a shared frailty of 0.23, from 0.156 to 0.139; counts from 0.156 to 0.162
-            statistics with a shared frailty of 0.47, from 0.319 to 0.284; counts from 0.319 to 0.299
-            statistics with a shared frailty of 0.7, from 0.475 to 0.423; counts from 0.475 to 0.430
-  window1 0.5: correlation with no shared frailty rises from 0.000 to 0.061
-            with the largest shared frailty, from 0.564 to 0.546
-            with a shared frailty of 0.23 and no dropout 0.185
+            statistics with a shared frailty of 0.100, from 0.100 to 0.085; counts from 0.100 to 0.111
+            statistics with a shared frailty of 0.200, from 0.199 to 0.170; counts from 0.199 to 0.195
+            statistics with a shared frailty of 0.333, from 0.332 to 0.283; counts from 0.332 to 0.307
+  window1 0.5: correlation with no shared frailty rises from 0.000 to 0.047
+            with the largest shared frailty, from 0.342 to 0.345
             statistics with no shared frailty, largest absolute value 0.000
-            statistics with a shared frailty of 0.23, from 0.185 to 0.165; counts from 0.185 to 0.220
-            statistics with a shared frailty of 0.47, from 0.379 to 0.337; counts from 0.379 to 0.386
-            statistics with a shared frailty of 0.7, from 0.564 to 0.503; counts from 0.564 to 0.546
-  window1 1: correlation with no shared frailty rises from 0.000 to 0.099
-            with the largest shared frailty, from 0.633 to 0.639
-            with a shared frailty of 0.23 and no dropout 0.208
+            statistics with a shared frailty of 0.100, from 0.103 to 0.088; counts from 0.103 to 0.136
+            statistics with a shared frailty of 0.200, from 0.205 to 0.175; counts from 0.205 to 0.226
+            statistics with a shared frailty of 0.333, from 0.342 to 0.292; counts from 0.342 to 0.345
+  window1 1: correlation with no shared frailty rises from 0.000 to 0.070
+            with the largest shared frailty, from 0.348 to 0.376
             statistics with no shared frailty, largest absolute value 0.000
-            statistics with a shared frailty of 0.23, from 0.208 to 0.182; counts from 0.208 to 0.276
-            statistics with a shared frailty of 0.47, from 0.425 to 0.372; counts from 0.425 to 0.462
-            statistics with a shared frailty of 0.7, from 0.633 to 0.554; counts from 0.633 to 0.639
-  window1 0.5 dropout 0: rho_XY 0.816 (one endpoint) and 0.816 (two endpoints); rho_XZ from 0.695 to 0.254 (one endpoint) and from 0.263 to 0.096 (two endpoints)
-  window1 0.5 dropout 0.2: rho_XY 0.816 (one endpoint) and 0.816 (two endpoints); rho_XZ from 0.706 to 0.258 (one endpoint) and from 0.256 to 0.093 (two endpoints)
-  window1 0.5 dropout 0.4: rho_XY 0.816 (one endpoint) and 0.816 (two endpoints); rho_XZ from 0.718 to 0.262 (one endpoint) and from 0.247 to 0.090 (two endpoints)
-  window1 1 dropout 0: rho_XY 0.816 (one endpoint) and 0.816 (two endpoints); rho_XZ from 0.816 to 0.298 (one endpoint) and from 0.296 to 0.108 (two endpoints)
-  window1 1 dropout 0.2: rho_XY 0.816 (one endpoint) and 0.816 (two endpoints); rho_XZ from 0.816 to 0.298 (one endpoint) and from 0.286 to 0.104 (two endpoints)
-  window1 1 dropout 0.4: rho_XY 0.816 (one endpoint) and 0.816 (two endpoints); rho_XZ from 0.816 to 0.298 (one endpoint) and from 0.274 to 0.100 (two endpoints)
-  rho_0 against the correlation of the counts over Figure 3: largest excess of rho_0 3.0e-05, points with rho_0 above at four decimals 0 of 312, largest excess of the counts 0.114
-  rho_0 against the correlation of the counts along the curves of Figure 3, dropout step 0.0025: curves with rho_0 above 1 of 24
-    dispersion2 0.8, shared 0.7, window1 0.25: above from dropout 0.0025 to 0.0875 on the grid in 1 run(s), up to 0.0884 by root finding, largest excess 3.0e-05
+            statistics with a shared frailty of 0.100, from 0.104 to 0.089; counts from 0.104 to 0.162
+            statistics with a shared frailty of 0.200, from 0.209 to 0.178; counts from 0.209 to 0.254
+            statistics with a shared frailty of 0.333, from 0.348 to 0.296; counts from 0.348 to 0.376
+  rho_0 against the correlation of the counts over Figure 3: largest excess of rho_0 0.0e+00, points with rho_0 above at four decimals 0 of 156, largest excess of the counts 0.080
+  rho_0 against the correlation of the counts along the curves of Figure 3, dropout step 0.0025: curves with rho_0 above 0 of 12
   ordering example, rates 5, dispersions 0.7 and 0.8, shared 0.7, window1 0.25, exponential dropout 0.4: counts 0.652, rho_0 0.666
-  largest correlation of the counts at the largest shared frailty, window1 0.25: 0.475
-  largest correlation of the counts at the largest shared frailty, window1 0.5: 0.564
-  largest correlation of the counts at the largest shared frailty, window1 1: 0.641
 
-Section 3.5  Accuracy of the normal approximation  (Table 3)
-  cells                                      27
-  largest gap in standard errors, dispersion known     3.16
-  largest gap in standard errors, dispersion estimated 2.47
-  cells in which estimating the dispersion raises the rejection probability 25 of 27
-  small design, smallest and largest increase 0.0005 0.0024
-  largest gap, dispersion known, in Shared endpoint, global null, dropout 0.3 at C = 0.8
-  largest gap, dispersion estimated, in Shared endpoint, global null, dropout 0.3 at C = 0.8
-  shared endpoint, global null, 3 further seeds and 300,000 replications, dispersion known: 0.0117 0.0226 0.0248; closed form 0.0120 0.0229 0.0248
+Section 3.5  Type I error rate by simulation  (Table 2)
+  cells                                      30
+  replications per scenario                  100,000, usable at least 99,999
+  largest gap in standard errors, dispersion known     3.16 in copd_reference_global_phase2 at C = 0.8
+  largest gap in standard errors, dispersion estimated 2.90 in ms_reference_global_phase3 at C = 0.8
+  largest absolute gap, dispersion known 0.0010, estimated 0.0014
+  largest simulated rate, dispersion known 0.0244, estimated 0.0252
+  cells above 0.025 by more than two standard errors, dispersion known 0, estimated 0
+  cells in which estimating the dispersion raises the rate 30 of 30
+  reference sizes, change from estimating the dispersion, smallest 0.0002 largest 0.0012
+  small sizes, change from estimating the dispersion, smallest 0.0006 largest 0.0010
+  copd_reference_global_phase2, 3 further seeds and 300,000 replications, dispersion known: 0.0117 0.0226 0.0248; closed form 0.0120 0.0229 0.0248
   same re-run, binomial standard error, dispersion known: 0.0002 0.0003 0.0003
 
-Section 4  The tezepelumab design  (Figure 5, Table 4)
+Section 4  The tezepelumab design  (Figure 4, Table 3)
   Phase 3 assumptions
     power with the smallest target          0.801
     power of the small trial alone          0.801
@@ -124,7 +133,7 @@ Section 4  The tezepelumab design  (Figure 5, Table 4)
   fall on a cutpoint step of 0.001: Phase 2 assumptions, dropout 0, window1 0.75 from C = 0.400 to 0.445 in 1 run(s), fall 1.72e-07
   fall on a cutpoint step of 0.001: Phase 2 assumptions, dropout 0.1, window1 0.75 from C = 0.400 to 0.449 in 1 run(s), fall 3.94e-07
   fall on a cutpoint step of 0.001: Phase 2 assumptions, dropout 0.2, window1 0.75 from C = 0.400 to 0.453 in 1 run(s), fall 8.97e-07
-  Figure 5, cutpoint step 0.001: curves that fall 6 of 18, window1 0.75, falls start at C = 0.400 and end by C = 0.453, largest fall 8.97e-07
+  Figure 4, cutpoint step 0.001: curves that fall 6 of 18, window1 0.75, falls start at C = 0.400 and end by C = 0.453, largest fall 8.97e-07
 
   cutpoint at which the power crosses 0.90
     Phase 3 assumptions, dropout 0: 0.687 0.691 0.690 for window1 0.25 0.5 0.75
